@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080d16">
+  <title>Neon Run — City Racing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="game-shell">
+    <div id="game-stage" class="game-stage" aria-label="2D city racing game">
+      <canvas id="game-canvas" aria-label="Top-down 2D racing game"></canvas>
+      <div class="topbar">
+        <a class="brand" href="#" aria-label="Neon Run home">
+          <span class="brand-mark"><span></span><span></span><span></span></span>
+          <span>NEON<span class="brand-light">RUN</span></span>
+        </a>
+        <div class="topbar-center"><span class="live-dot"></span><span id="status-label">READY TO RACE</span></div>
+        <button id="theme-button" class="icon-button" type="button" aria-label="Switch day and night mode" title="Switch day/night">
+          <span id="theme-icon">☼</span><span id="theme-label">DAY</span>
+        </button>
+      </div>
+
+      <section class="hud" aria-label="Race dashboard">
+        <div class="hud-card speed-card">
+          <div class="eyebrow"><span class="tiny-line"></span> SPEED</div>
+          <div class="speed-readout"><span id="speed-value">000</span><span class="speed-unit">KM/H</span></div>
+          <div class="speed-track"><span id="speed-meter"></span></div>
+          <div class="speed-caption"><span>0</span><span>MAX 280</span></div>
+        </div>
+        <div class="hud-card stat-card">
+          <div class="eyebrow">DISTANCE</div>
+          <div class="stat-value"><span id="distance-value">0.00</span><small>KM</small></div>
+          <div class="stat-divider"></div>
+          <div class="eyebrow">SCORE</div>
+          <div class="stat-value"><span id="score-value">000000</span></div>
+        </div>
+        <div class="hud-card record-card">
+          <div class="eyebrow">PERSONAL BEST</div>
+          <div class="record-value"><span id="best-value">000000</span><span class="record-cup">✦</span></div>
+          <div class="record-label">CHASE THE RECORD</div>
+        </div>
+      </section>
+
+      <div class="race-message" id="race-message" aria-live="polite"></div>
+      <div class="game-over-panel hidden" id="game-over-panel">
+        <div class="over-kicker">RACE COMPLETE</div>
+        <h1>WIPEOUT<span>.</span></h1>
+        <p>Every great driver gets back on the road.</p>
+        <div class="final-score">YOUR SCORE <strong id="final-score">0</strong></div>
+        <button id="restart-button" class="button button-primary" type="button">RACE AGAIN <span>↻</span></button>
+      </div>
+      <div class="pause-chip hidden" id="pause-chip"><span>Ⅱ</span> RACE PAUSED</div>
+
+      <div class="bottom-hud">
+        <div class="drive-info"><span class="drive-icon">◈</span><span>MODE</span><strong id="mode-label">MANUAL</strong></div>
+        <div class="lane-indicator" aria-label="Current lane">
+          <span class="lane-label">LANE</span><span class="lane-slot"></span><span class="lane-slot active"></span><span class="lane-slot"></span>
+        </div>
+        <div class="highscore-mini">BEST <strong id="best-mini">000000</strong></div>
+      </div>
+
+      <div class="control-dock">
+        <div class="steer-controls">
+          <button class="control-button steer-button" id="left-button" type="button" aria-label="Steer left"><span>←</span><small>LEFT</small></button>
+          <button class="control-button steer-button" id="right-button" type="button" aria-label="Steer right"><span>→</span><small>RIGHT</small></button>
+        </div>
+        <div class="drive-controls">
+          <button class="control-button utility-button" id="auto-button" type="button"><span class="auto-symbol">✳</span><small>AUTO <b id="auto-state">OFF</b></small></button>
+          <button class="control-button utility-button" id="brake-button" type="button"><span>▰</span><small>BRAKE</small></button>
+          <button class="control-button utility-button" id="pause-button" type="button"><span id="pause-icon">Ⅱ</span><small id="pause-label">PAUSE</small></button>
+          <button class="control-button accelerator-button" id="accelerate-button" type="button"><span>⌃</span><small>ACCEL</small></button>
+        </div>
+      </div>
+
+      <div class="start-screen" id="start-screen">
+        <div class="start-content">
+          <div class="start-kicker"><span></span> CITY CIRCUIT / 01</div>
+          <h1>OWN THE<br><em>AFTERHOURS.</em></h1>
+          <p>One city. Three lanes. No second chances.</p>
+          <button id="start-button" class="button button-primary start-button" type="button">START YOUR ENGINE <span>↗</span></button>
+          <div class="start-hint"><kbd>←</kbd><kbd>→</kbd> TO STEER <i></i><kbd>W</kbd> ACCELERATE</div>
+        </div>
+        <div class="start-car-label"><span>01</span> / CITY DRIVE</div>
+      </div>
+    </div>
+    <footer class="footer"><span>NEON RUN <b>•</b> CITY CIRCUIT</span><span>ARROW KEYS / WASD TO DRIVE <b>•</b> SPACE TO PAUSE <b>•</b> M FOR AUTO</span></footer>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>
