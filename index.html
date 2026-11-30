@@ -50,7 +50,7 @@
       <div class="game-over-panel hidden" id="game-over-panel">
         <div class="over-kicker">RACE COMPLETE</div>
         <h1>WIPEOUT<span>.</span></h1>
-        <p>Every great driver gets back on the road.</p>
+        <p id="game-over-message">Every great driver gets back on the road.</p>
         <div class="final-score">YOUR SCORE <strong id="final-score">0</strong></div>
         <button id="restart-button" class="button button-primary" type="button">RACE AGAIN <span>↻</span></button>
       </div>
@@ -81,12 +81,59 @@
         <div class="start-content">
           <div class="start-kicker"><span></span> CITY CIRCUIT / 01</div>
           <h1>OWN THE<br><em>AFTERHOURS.</em></h1>
-          <p>One city. Three lanes. No second chances.</p>
+          <p id="player-welcome">One city. Three lanes. No second chances.</p>
           <button id="start-button" class="button button-primary start-button" type="button">START YOUR ENGINE <span>↗</span></button>
           <div class="start-hint"><kbd>←</kbd><kbd>→</kbd> TO STEER <i></i><kbd>W</kbd> ACCELERATE</div>
         </div>
-        <div class="start-car-label"><span>01</span> / CITY DRIVE</div>
+        <div class="start-car-label"><span>01</span> / <span id="selected-car-label">CITY DRIVE</span></div>
       </div>
+
+      <section class="setup-screen" id="setup-screen" role="dialog" aria-modal="true" aria-labelledby="setup-title">
+        <form class="setup-card" id="setup-form">
+          <div class="start-kicker"><span></span> DRIVER PROFILE / 01</div>
+          <h1 id="setup-title">PICK YOUR<br><em>RIDE.</em></h1>
+          <p class="setup-intro">Tell us who is driving, then choose your car.</p>
+
+          <label class="setup-label" for="player-name">PLAYER NAME</label>
+          <input class="name-input" id="player-name" name="playerName" type="text" maxlength="20" placeholder="Enter your name" autocomplete="given-name" required>
+
+          <fieldset class="car-picker">
+            <legend class="setup-label">CHOOSE YOUR CAR</legend>
+            <div class="car-choice-grid">
+              <label class="car-choice">
+                <input type="radio" name="car" value="crimson-bolt" required checked>
+                <span class="car-choice-content">
+                  <span class="car-swatch" style="--swatch-color:#e83e4c"></span>
+                  <span class="car-copy"><strong>Crimson Bolt</strong><small>SCARLET RED</small></span>
+                </span>
+              </label>
+              <label class="car-choice">
+                <input type="radio" name="car" value="arctic-gt">
+                <span class="car-choice-content">
+                  <span class="car-swatch" style="--swatch-color:#3296dc"></span>
+                  <span class="car-copy"><strong>Arctic GT</strong><small>ELECTRIC BLUE</small></span>
+                </span>
+              </label>
+              <label class="car-choice">
+                <input type="radio" name="car" value="sunset-racer">
+                <span class="car-choice-content">
+                  <span class="car-swatch" style="--swatch-color:#f0a244"></span>
+                  <span class="car-copy"><strong>Sunset Racer</strong><small>BURNT ORANGE</small></span>
+                </span>
+              </label>
+              <label class="car-choice">
+                <input type="radio" name="car" value="violet-flash">
+                <span class="car-choice-content">
+                  <span class="car-swatch" style="--swatch-color:#ad65d1"></span>
+                  <span class="car-copy"><strong>Violet Flash</strong><small>NEON VIOLET</small></span>
+                </span>
+              </label>
+            </div>
+          </fieldset>
+
+          <button class="button button-primary setup-submit" type="submit">CONTINUE TO START <span>↗</span></button>
+        </form>
+      </section>
     </div>
     <footer class="footer"><span>NEON RUN <b>•</b> CITY CIRCUIT</span><span>ARROW KEYS / WASD TO DRIVE <b>•</b> SPACE TO PAUSE <b>•</b> M FOR AUTO</span></footer>
   </main>

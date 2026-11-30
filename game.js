@@ -15,6 +15,14 @@
   const palette = {
     traffic: ["#3296dc", "#f0a244", "#45a982", "#ad65d1", "#e7e4d8", "#53667a", "#d35445"]
   };
+  const carOptions = {
+    "crimson-bolt": { name: "Crimson Bolt", color: "#e83e4c" },
+    "arctic-gt": { name: "Arctic GT", color: "#3296dc" },
+    "sunset-racer": { name: "Sunset Racer", color: "#f0a244" },
+    "violet-flash": { name: "Violet Flash", color: "#ad65d1" }
+  };
+  const playerNameKey = "neonRunPlayerName";
+  const playerCarKey = "neonRunPlayerCar";
 
   const ui = {
     speed: document.getElementById("speed-value"),
@@ -29,7 +37,10 @@
     pauseIcon: document.getElementById("pause-icon"),
     pauseLabel: document.getElementById("pause-label"),
     themeIcon: document.getElementById("theme-icon"),
-    themeLabel: document.getElementById("theme-label")
+    themeLabel: document.getElementById("theme-label"),
+    playerWelcome: document.getElementById("player-welcome"),
+    selectedCarLabel: document.getElementById("selected-car-label"),
+    gameOverMessage: document.getElementById("game-over-message")
   };
 
   const lane = { current: 1, x: 0 };
@@ -51,6 +62,11 @@
   let bestScore = Number(localStorage.getItem(highScoreKey) || 0);
   let autoMode = false;
   let nightMode = false;
+  let playerName = localStorage.getItem(playerNameKey) || "";
+  const savedCarId = localStorage.getItem(playerCarKey);
+  let selectedCar = Object.prototype.hasOwnProperty.call(carOptions, savedCarId)
+    ? carOptions[savedCarId]
+    : carOptions["crimson-bolt"];
   let spawnTimer = 0;
   let stripeOffset = 0;
   let sceneryOffset = 0;
@@ -224,10 +240,52 @@
     ctx.restore();
   }
 
+  function drawHeadlightBeam(car) {
+    if (!nightMode) return;
+
+    const w = car.width;
+    const h = car.height;
+    const beamLength = Math.min(height * 0.62, 460);
+    const beamStart = -h * 0.46;
+    const beamEnd = beamStart - beamLength;
+
+    ctx.save();
+    ctx.translate(car.x, car.y);
+    if (car.tilt) ctx.rotate(car.tilt);
+    const gradient = ctx.createLinearGradient(0, beamStart, 0, beamEnd);
+    gradient.addColorStop(0, "rgba(255,241,165,.28)");
+    gradient.addColorStop(0.18, "rgba(255,235,139,.19)");
+    gradient.addColorStop(0.72, "rgba(255,225,112,.07)");
+    gradient.addColorStop(1, "rgba(255,225,112,0)");
+    ctx.fillStyle = gradient;
+    for (const side of [-1, 1]) {
+      const lampX = side * w * 0.25;
+      ctx.beginPath();
+      ctx.moveTo(lampX - w * 0.08, beamStart);
+      ctx.lineTo(lampX - w * 0.78, beamEnd);
+      ctx.lineTo(lampX + w * 0.78, beamEnd);
+      ctx.lineTo(lampX + w * 0.08, beamStart);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
   function drawScene() {
     drawBackground();
+    drawHeadlightBeam(player);
     for (const car of traffic) drawCar(car, car.color);
-    drawCar(player, "#e83e4c", true);
+    drawCar(player, selectedCar.color, true);
+  }
+
+  function updatePlayerProfile() {
+    ui.playerWelcome.textContent = playerName
+      ? `${playerName}, your ${selectedCar.name} is ready.`
+      : "One city. Three lanes. No second chances.";
+    ui.selectedCarLabel.textContent = selectedCar.name.toUpperCase();
+    ui.gameOverMessage.textContent = playerName
+      ? `${playerName}, every great driver gets back on the road.`
+      : "Every great driver gets back on the road.";
   }
 
   function updateHud() {
@@ -445,6 +503,35 @@
     drawScene();
   }
 
+  const playerNameInput = document.getElementById("player-name");
+  const carChoices = [...document.querySelectorAll('input[name="car"]')];
+  playerNameInput.value = playerName;
+  const savedCarChoice = carChoices.find(choice => carOptions[choice.value] === selectedCar);
+  if (savedCarChoice) savedCarChoice.checked = true;
+  updatePlayerProfile();
+
+  document.getElementById("setup-form").addEventListener("submit", event => {
+    event.preventDefault();
+    playerName = playerNameInput.value.trim();
+    if (!playerName) {
+      playerNameInput.value = "";
+      playerNameInput.reportValidity();
+      return;
+    }
+
+    const chosenCar = carChoices.find(choice => choice.checked);
+    if (!chosenCar) {
+      carChoices[0].reportValidity();
+      return;
+    }
+    selectedCar = carOptions[chosenCar.value];
+    localStorage.setItem(playerNameKey, playerName);
+    localStorage.setItem(playerCarKey, chosenCar.value);
+    updatePlayerProfile();
+    document.getElementById("setup-screen").classList.add("hidden");
+    document.getElementById("start-button").focus();
+  });
+
   document.getElementById("start-button").addEventListener("click", startGame);
   document.getElementById("restart-button").addEventListener("click", () => {
     resetGame();
@@ -486,6 +573,7 @@
   }
 
   window.addEventListener("keydown", event => {
+    if (event.target instanceof HTMLElement && ["INPUT", "SELECT", "TEXTAREA"].includes(event.target.tagName)) return;
     const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
     if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", " "].includes(event.key)) event.preventDefault();
     if (keys.has(key)) return;
