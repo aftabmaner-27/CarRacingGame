@@ -38,6 +38,7 @@
     pauseLabel: document.getElementById("pause-label"),
     themeIcon: document.getElementById("theme-icon"),
     themeLabel: document.getElementById("theme-label"),
+    viewLabel: document.getElementById("view-label"),
     playerWelcome: document.getElementById("player-welcome"),
     selectedCarLabel: document.getElementById("selected-car-label"),
     gameOverMessage: document.getElementById("game-over-message")
@@ -62,6 +63,9 @@
   let bestScore = Number(localStorage.getItem(highScoreKey) || 0);
   let autoMode = false;
   let nightMode = false;
+  let frontView = false;
+  let cameraAngle = 0;
+  let targetCameraAngle = 0;
   let playerName = localStorage.getItem(playerNameKey) || "";
   const savedCarId = localStorage.getItem(playerCarKey);
   let selectedCar = Object.prototype.hasOwnProperty.call(carOptions, savedCarId)
@@ -147,18 +151,22 @@
         const buildingW = Math.min(available, 34 + (seed % 26));
         const x = side < 0 ? Math.max(4, leftX - buildingW - 13) : outerX;
         ctx.fillStyle = nightMode
-          ? ["#202e3a", "#283542", "#1a2934"][i % 3]
-          : ["#78838a", "#848b8b", "#6f7a7c"][i % 3];
+          ? ["#252d38", "#30333a", "#26363b"][i % 3]
+          : ["#b18c70", "#c5a187", "#9d8a78"][i % 3];
         ctx.fillRect(x, y - buildingHeight / 2, buildingW, buildingHeight);
 
         const rows = Math.floor(buildingHeight / 15);
         const cols = Math.max(1, Math.floor(buildingW / 13));
-        ctx.fillStyle = nightMode ? "rgba(255,193,101,.72)" : "rgba(183,214,220,.68)";
+        ctx.fillStyle = nightMode ? "rgba(255,193,101,.72)" : "rgba(91,61,48,.65)";
         for (let row = 0; row < rows; row++) {
           for (let col = 0; col < cols; col++) {
             if ((row + col + i) % 3 === 0) continue;
             ctx.fillRect(x + 5 + col * 12, y - buildingHeight / 2 + 7 + row * 14, 5, 6);
           }
+        }
+        ctx.fillStyle = nightMode ? "rgba(194,204,205,.36)" : "rgba(235,211,183,.72)";
+        for (let floor = 1; floor < rows; floor++) {
+          ctx.fillRect(x + 2, y - buildingHeight / 2 + floor * 15, buildingW - 4, 2);
         }
 
         const treeX = side < 0 ? leftX - 20 : rightX + 20;
@@ -168,6 +176,15 @@
         ctx.beginPath();
         ctx.arc(treeX, y + 15, 10, 0, Math.PI * 2);
         ctx.fill();
+        ctx.strokeStyle = nightMode ? "#56745a" : "#71905c";
+        ctx.lineWidth = 2;
+        for (let frond = 0; frond < 5; frond++) {
+          const angle = -Math.PI * 0.92 + frond * Math.PI * 0.23;
+          ctx.beginPath();
+          ctx.moveTo(treeX, y + 15);
+          ctx.lineTo(treeX + Math.cos(angle) * 13, y + 15 + Math.sin(angle) * 9);
+          ctx.stroke();
+        }
 
         if (nightMode) {
           const glow = ctx.createRadialGradient(treeX, y + 54, 2, treeX, y + 54, 25);
@@ -272,10 +289,194 @@
   }
 
   function drawScene() {
+    if (frontView) {
+      drawFrontView();
+      return;
+    }
+
     drawBackground();
     drawHeadlightBeam(player);
     for (const car of traffic) drawCar(car, car.color);
     drawCar(player, selectedCar.color, true);
+  }
+
+  function drawFrontView() {
+    const horizon = height * 0.24;
+    const frontPlayerY = height * 0.76;
+    const sky = ctx.createLinearGradient(0, 0, 0, horizon);
+    sky.addColorStop(0, nightMode ? "#101b2a" : "#7ba2b0");
+    sky.addColorStop(1, nightMode ? "#34404b" : "#d1c9a9");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, width, height);
+
+    ctx.fillStyle = nightMode ? "#14231f" : "#627b62";
+    ctx.fillRect(0, horizon, width, height - horizon);
+
+    const vanishingX = width / 2 + cameraAngle * roadWidth * 0.46;
+    drawMumbaiSkyline(horizon, vanishingX);
+    const topHalfWidth = roadWidth * 0.07;
+    const bottomHalfWidth = roadWidth * 0.5;
+    ctx.fillStyle = nightMode ? "#25292d" : "#48494a";
+    ctx.beginPath();
+    ctx.moveTo(vanishingX - topHalfWidth, horizon);
+    ctx.lineTo(vanishingX + topHalfWidth, horizon);
+    ctx.lineTo(width / 2 + bottomHalfWidth, height);
+    ctx.lineTo(width / 2 - bottomHalfWidth, height);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = nightMode ? "rgba(255,215,132,.72)" : "rgba(255,246,214,.9)";
+    ctx.lineWidth = Math.max(2, roadWidth * 0.012);
+    for (const side of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(vanishingX + side * topHalfWidth, horizon);
+      ctx.lineTo(width / 2 + side * bottomHalfWidth, height);
+      ctx.stroke();
+    }
+
+    ctx.strokeStyle = nightMode ? "rgba(211,196,135,.82)" : "rgba(236,232,216,.9)";
+    ctx.lineWidth = Math.max(1.5, roadWidth * 0.009);
+    ctx.setLineDash([Math.max(10, height * 0.055), Math.max(8, height * 0.045)]);
+    ctx.lineDashOffset = -stripeOffset;
+    for (const laneDivider of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(vanishingX + laneDivider * topHalfWidth / 3, horizon);
+      ctx.lineTo(width / 2 + laneDivider * bottomHalfWidth / 3, height);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+
+    const frontTraffic = traffic
+      .filter(car => car.y < player.y + player.height)
+      .slice()
+      .sort((a, b) => a.y - b.y);
+    for (const car of frontTraffic) {
+      const depth = Math.max(0, player.y - car.y);
+      const perspective = 0.16 + 0.84 * Math.exp(-depth / Math.max(1, height * 0.55));
+      const y = horizon + (frontPlayerY - horizon) * perspective;
+      const laneX = width / 2 + (car.lane - 1) * bottomHalfWidth * (2 / 3);
+      const x = vanishingX + (laneX - vanishingX) * perspective;
+      drawCar({
+        x,
+        y,
+        width: car.width * perspective,
+        height: car.height * perspective,
+        tilt: 0
+      }, car.color);
+    }
+
+    const lanePosition = (player.x - (width / 2 - roadWidth / 2)) / roadWidth;
+    const frontPlayer = {
+      x: width / 2 + (lanePosition - 0.5) * roadWidth,
+      y: frontPlayerY,
+      width: player.width * 1.12,
+      height: player.height * 1.12,
+      tilt: player.tilt * 0.5
+    };
+    drawHeadlightBeam(frontPlayer);
+    drawCar(frontPlayer, selectedCar.color, true);
+  }
+
+  function drawMumbaiSkyline(horizon, centerX) {
+    const baseY = horizon + 3;
+    const distantColors = nightMode
+      ? ["#253541", "#1d2c37", "#2c3940"]
+      : ["#8b9690", "#9c9b8c", "#77888a"];
+    const towerCount = 18;
+
+    for (let i = 0; i < towerCount; i++) {
+      const buildingWidth = Math.max(15, width / 24 + (i * 17) % Math.max(12, width / 34));
+      const buildingHeight = horizon * (0.18 + ((i * 13) % 43) / 100);
+      const x = i * width / (towerCount - 1) - buildingWidth / 2;
+      const y = baseY - buildingHeight;
+      ctx.fillStyle = distantColors[i % distantColors.length];
+      ctx.fillRect(x, y, buildingWidth, buildingHeight);
+      if (i % 4 === 1) {
+        ctx.fillRect(x + buildingWidth * 0.42, y - 9, Math.max(2, buildingWidth * 0.12), 9);
+        ctx.fillRect(x + buildingWidth * 0.47, y - 17, 1, 8);
+      }
+
+      const columns = Math.max(1, Math.floor(buildingWidth / 9));
+      const rows = Math.max(1, Math.floor(buildingHeight / 12));
+      ctx.fillStyle = nightMode ? "rgba(255,202,126,.74)" : "rgba(235,218,180,.62)";
+      for (let row = 0; row < rows; row++) {
+        for (let column = 0; column < columns; column++) {
+          if ((row + column + i) % 3 === 0) continue;
+          ctx.fillRect(x + 3 + column * 8, y + 5 + row * 11, 3, 4);
+        }
+      }
+    }
+
+    const landmarkWidth = Math.max(58, Math.min(130, width * 0.12));
+    const landmarkHeight = Math.max(28, horizon * 0.48);
+    const landmarkX = Math.max(landmarkWidth * 0.62, Math.min(width - landmarkWidth * 0.62, centerX));
+    const landmarkBase = baseY;
+    const stone = nightMode ? "#9d8468" : "#d0b38b";
+    ctx.fillStyle = stone;
+    ctx.fillRect(landmarkX - landmarkWidth * 0.4, landmarkBase - landmarkHeight * 0.46, landmarkWidth * 0.8, landmarkHeight * 0.46);
+    ctx.fillRect(landmarkX - landmarkWidth * 0.56, landmarkBase - landmarkHeight * 0.38, landmarkWidth * 0.2, landmarkHeight * 0.38);
+    ctx.fillRect(landmarkX + landmarkWidth * 0.36, landmarkBase - landmarkHeight * 0.38, landmarkWidth * 0.2, landmarkHeight * 0.38);
+    ctx.fillRect(landmarkX - landmarkWidth * 0.59, landmarkBase - landmarkHeight * 0.5, landmarkWidth * 0.26, landmarkHeight * 0.12);
+    ctx.fillRect(landmarkX + landmarkWidth * 0.33, landmarkBase - landmarkHeight * 0.5, landmarkWidth * 0.26, landmarkHeight * 0.12);
+
+    ctx.fillStyle = nightMode ? "#253541" : "#81796d";
+    ctx.beginPath();
+    ctx.moveTo(landmarkX - landmarkWidth * 0.22, landmarkBase);
+    ctx.lineTo(landmarkX - landmarkWidth * 0.22, landmarkBase - landmarkHeight * 0.14);
+    ctx.quadraticCurveTo(landmarkX, landmarkBase - landmarkHeight * 0.58, landmarkX + landmarkWidth * 0.22, landmarkBase - landmarkHeight * 0.14);
+    ctx.lineTo(landmarkX + landmarkWidth * 0.22, landmarkBase);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = stone;
+    ctx.lineWidth = Math.max(2, landmarkWidth * 0.045);
+    ctx.beginPath();
+    ctx.moveTo(landmarkX - landmarkWidth * 0.29, landmarkBase - landmarkHeight * 0.16);
+    ctx.quadraticCurveTo(landmarkX, landmarkBase - landmarkHeight * 0.68, landmarkX + landmarkWidth * 0.29, landmarkBase - landmarkHeight * 0.16);
+    ctx.stroke();
+
+    const signWidth = Math.min(104, Math.max(68, width * 0.12));
+    const signX = Math.max(8, Math.min(width - signWidth - 8, centerX + roadWidth * 0.3));
+    const signY = baseY - landmarkHeight * 0.68;
+    ctx.fillStyle = "#244b3e";
+    roundedRect(signX, signY, signWidth, 20, 3);
+    ctx.fill();
+    ctx.strokeStyle = "#d4bd83";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.fillStyle = "#fff1c8";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = "700 10px sans-serif";
+    ctx.fillText("MUMBAI", signX + signWidth / 2, signY + 10);
+    ctx.textAlign = "start";
+
+    ctx.fillStyle = nightMode ? "#24483f" : "#55765a";
+    for (const side of [-1, 1]) {
+      const palmX = side < 0 ? Math.max(12, centerX - roadWidth * 0.58) : Math.min(width - 12, centerX + roadWidth * 0.58);
+      const palmBase = baseY;
+      const palmTop = baseY - landmarkHeight * 0.68;
+      ctx.strokeStyle = "#564b3a";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(palmX, palmBase);
+      ctx.quadraticCurveTo(palmX + side * 4, palmTop + 8, palmX, palmTop);
+      ctx.stroke();
+      ctx.strokeStyle = nightMode ? "#557257" : "#638858";
+      ctx.lineWidth = 2;
+      for (let frond = 0; frond < 5; frond++) {
+        const angle = Math.PI + frond * Math.PI * 0.25;
+        ctx.beginPath();
+        ctx.moveTo(palmX, palmTop);
+        ctx.quadraticCurveTo(
+          palmX + Math.cos(angle) * 10,
+          palmTop + Math.sin(angle) * 3 - 3,
+          palmX + Math.cos(angle) * 20,
+          palmTop + Math.sin(angle) * 10
+        );
+        ctx.stroke();
+      }
+    }
   }
 
   function updatePlayerProfile() {
@@ -317,6 +518,38 @@
   function toggleAuto() {
     autoMode = !autoMode;
     updateAutoButton();
+  }
+
+  function toggleView() {
+    frontView = !frontView;
+    if (!frontView) targetCameraAngle = 0;
+    ui.viewLabel.textContent = frontView ? "TOP" : "FRONT";
+    const nextView = frontView ? "top-down" : "front";
+    document.getElementById("view-button").setAttribute("aria-label", `Switch to ${nextView} view`);
+    document.getElementById("view-button").title = `Switch to ${nextView} view`;
+    canvas.setAttribute("aria-label", frontView ? "Forward-facing racing view" : "Top-down 2D racing game");
+    updateCameraButtons();
+  }
+
+  function setCameraAngle(angle) {
+    frontView = true;
+    targetCameraAngle = angle;
+    ui.viewLabel.textContent = "TOP";
+    document.getElementById("view-button").setAttribute("aria-label", "Switch to top-down view");
+    document.getElementById("view-button").title = "Switch to top-down view";
+    canvas.setAttribute("aria-label", angle < 0 ? "Forward-facing racing view angled left" : "Forward-facing racing view angled right");
+    updateCameraButtons();
+  }
+
+  function updateCameraButtons() {
+    const lookingLeft = frontView && targetCameraAngle < 0;
+    const lookingRight = frontView && targetCameraAngle > 0;
+    const leftButton = document.getElementById("view-left-button");
+    const rightButton = document.getElementById("view-right-button");
+    leftButton.classList.toggle("active", lookingLeft);
+    rightButton.classList.toggle("active", lookingRight);
+    leftButton.setAttribute("aria-pressed", String(lookingLeft));
+    rightButton.setAttribute("aria-pressed", String(lookingRight));
   }
 
   function startGame() {
@@ -496,6 +729,7 @@
     requestAnimationFrame(frame);
     const delta = Math.min((timestamp - lastTime) / 1000 || 0, 0.04);
     lastTime = timestamp;
+    cameraAngle += (targetCameraAngle - cameraAngle) * Math.min(1, delta * 8);
     update(delta);
     if (gameState === "over") {
       player.tilt *= 0.9;
@@ -539,6 +773,9 @@
   });
   document.getElementById("pause-button").addEventListener("click", setPaused);
   document.getElementById("auto-button").addEventListener("click", toggleAuto);
+  document.getElementById("view-button").addEventListener("click", toggleView);
+  document.getElementById("view-left-button").addEventListener("click", () => setCameraAngle(-1));
+  document.getElementById("view-right-button").addEventListener("click", () => setCameraAngle(1));
 
   document.getElementById("theme-button").addEventListener("click", () => {
     nightMode = !nightMode;
@@ -580,6 +817,7 @@
     keys.add(key);
     if (key === " " && (gameState === "running" || gameState === "paused")) setPaused();
     if (key === "m") toggleAuto();
+    if (key === "v") toggleView();
     if (key === "ArrowLeft" || key === "a") changeLane(-1);
     if (key === "ArrowRight" || key === "d") changeLane(1);
   });

@@ -20,9 +20,20 @@
           <span>NEON<span class="brand-light">RUN</span></span>
         </a>
         <div class="topbar-center"><span class="live-dot"></span><span id="status-label">READY TO RACE</span></div>
-        <button id="theme-button" class="icon-button" type="button" aria-label="Switch day and night mode" title="Switch day/night">
-          <span id="theme-icon">☼</span><span id="theme-label">DAY</span>
-        </button>
+        <div class="topbar-actions">
+          <button id="view-button" class="icon-button view-button" type="button" aria-label="Switch to front view" title="Switch camera view">
+            <span>◉</span><span id="view-label">FRONT</span>
+          </button>
+          <button id="view-left-button" class="icon-button camera-angle-button" type="button" aria-label="Look left" title="Look left">
+            <span>←</span><span>CAM L</span>
+          </button>
+          <button id="view-right-button" class="icon-button camera-angle-button" type="button" aria-label="Look right" title="Look right">
+            <span>→</span><span>CAM R</span>
+          </button>
+          <button id="theme-button" class="icon-button theme-button" type="button" aria-label="Switch day and night mode" title="Switch day/night">
+            <span id="theme-icon">☼</span><span id="theme-label">DAY</span>
+          </button>
+        </div>
       </div>
 
       <section class="hud" aria-label="Race dashboard">
@@ -135,7 +146,7 @@
         </form>
       </section>
     </div>
-    <footer class="footer"><span>NEON RUN <b>•</b> CITY CIRCUIT</span><span>ARROW KEYS / WASD TO DRIVE <b>•</b> SPACE TO PAUSE <b>•</b> M FOR AUTO</span></footer>
+    <footer class="footer"><span>NEON RUN <b>•</b> CITY CIRCUIT</span><span>ARROW KEYS / WASD TO DRIVE <b>•</b> V VIEW <b>•</b> SPACE TO PAUSE <b>•</b> M FOR AUTO</span></footer>
   </main>
 
   <script src="game.js"></script>

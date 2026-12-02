@@ -23,9 +23,13 @@ button { font: inherit; color: inherit; }
 .brand-mark span:nth-child(1) { height: 10px; }.brand-mark span:nth-child(2) { height: 16px; }.brand-mark span:nth-child(3) { height: 22px; }
 .topbar-center, .eyebrow, .drive-info, .highscore-mini, .lane-label, .record-label, .speed-caption, .control-button small, .start-kicker, .start-hint, .footer { font-size: 9px; font-weight: 700; letter-spacing: 1.35px; }
 .topbar-center { display: flex; align-items: center; gap: 9px; color: #bec8d4; }
+.topbar-actions { display: flex; align-items: center; gap: 7px; }
 .live-dot { height: 6px; width: 6px; border-radius: 50%; background: #65e7af; box-shadow: 0 0 10px #65e7af; }
 .icon-button { min-width: 74px; height: 34px; display: flex; align-items: center; justify-content: center; gap: 7px; border: 1px solid rgba(255,255,255,.18); border-radius: 6px; background: rgba(6,13,22,.58); cursor: pointer; color: #d7e5ef; font-size: 9px; font-weight: 700; letter-spacing: 1px; transition: .2s ease; }
 .icon-button:hover { border-color: var(--cyan); color: var(--cyan); }.icon-button span:first-child { font-size: 16px; }
+.view-button { border-color: rgba(84,217,255,.35); }
+.camera-angle-button { min-width: 62px; }
+.camera-angle-button.active { border-color: var(--cyan); color: var(--cyan); background: rgba(22,61,75,.7); }
 .hud { position: absolute; top: 88px; left: 30px; z-index: 2; display: flex; gap: 9px; align-items: stretch; }
 .hud-card { padding: 13px 15px; border: 1px solid rgba(215,237,251,.15); border-radius: 7px; background: linear-gradient(135deg,rgba(8,16,27,.82),rgba(8,16,27,.57)); backdrop-filter: blur(12px); box-shadow: 0 10px 24px rgba(0,0,0,.14); }
 .speed-card { width: 160px; }.stat-card { width: 116px; }.record-card { width: 137px; }
@@ -101,8 +105,9 @@ kbd { display: inline-flex; width: 18px; height: 18px; align-items: center; just
 .footer { height: 19px; flex: 0 0 19px; display: flex; align-items: center; justify-content: space-between; padding: 0 3px; color: #728092; font-size: 7px; letter-spacing: 1.1px; }.footer b { padding: 0 4px; color: var(--cyan); }
 
 @media (max-width: 700px) {
-  .game-shell { padding: 0; gap: 0; min-height: 450px; }.game-stage { border: 0; border-radius: 0; }.topbar { height: 57px; padding: 0 16px; }.brand { font-size: 15px; }.topbar-center { font-size: 7px; }.hud { top: 69px; left: 12px; gap: 5px; }.hud-card { padding: 9px 10px; }.speed-card { width: 124px; }.stat-card { width: 92px; }.record-card { display: none; }.speed-readout { font-size: 34px; }.stat-value { font-size: 19px; }
+  .game-shell { padding: 0; gap: 0; min-height: 450px; }.game-stage { border: 0; border-radius: 0; }.topbar { height: 57px; padding: 0 12px; }.brand { font-size: 15px; }.topbar-center { font-size: 7px; }.topbar-actions { gap: 4px; }.topbar-actions .icon-button { min-width: 36px; padding: 0 7px; gap: 3px; font-size: 7px; }.topbar-actions .icon-button span:first-child { font-size: 14px; }.theme-button #theme-label { display: none; }.topbar-actions .view-button { min-width: 55px; }.topbar-actions .camera-angle-button { min-width: 36px; }.camera-angle-button span:last-child { display: none; }.hud { top: 69px; left: 12px; gap: 5px; }.hud-card { padding: 9px 10px; }.speed-card { width: 124px; }.stat-card { width: 92px; }.record-card { display: none; }.speed-readout { font-size: 34px; }.stat-value { font-size: 19px; }
   .control-dock { left: 12px; right: 12px; bottom: max(14px,env(safe-area-inset-bottom)); }.steer-controls,.drive-controls { gap: 5px; }.control-button { width: 50px; height: 50px; border-radius: 7px; }.steer-button { width: 54px; height: 55px; }.utility-button { width: 47px; height: 47px; }.accelerator-button { width: 54px; height: 55px; }.control-button small { font-size: 6px; letter-spacing: .7px; }
   .bottom-hud { left: 15px; right: 15px; bottom: 83px; }.start-screen { padding: 0 8%; background: linear-gradient(90deg,rgba(5,10,17,.88),rgba(5,10,17,.52) 55%,rgba(5,10,17,.1)); }.start-content h1 { font-size: clamp(58px,15vw,80px); }.start-content p { max-width: 240px; font-size: 11px; }.start-car-label { right: 16px; bottom: 91px; font-size: 7px; }.start-hint { font-size: 6px; }.setup-screen { padding: 12px; }.setup-card { padding: 20px; }.car-choice-content { min-height: 56px; gap: 8px; padding: 8px; }.car-copy strong { font-size: 10px; }.car-copy small { font-size: 5px; }.footer { display: none; }
 }
 @media (max-width: 370px) { .hud .stat-card { width: 82px; }.control-dock { left: 8px; right: 8px; }.steer-controls,.drive-controls { gap: 4px; }.control-button { width: 44px; }.steer-button,.accelerator-button { width: 49px; }.utility-button { width: 43px; } }
+@media (max-width: 370px) { .topbar-center { display: none; } }
